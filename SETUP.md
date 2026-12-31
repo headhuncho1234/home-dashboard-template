@@ -33,7 +33,7 @@ In Vercel, open your project > **Settings** > **Environment Variables**. Add the
 | `DASH_TZ` | Your time zone | `America/New_York` or `America/Chicago` |
 | `DASH_LOCATION_LABEL` | Your city | `Atlanta` |
 | `DASH_LAT` / `DASH_LON` | Your city's latitude and longitude (search "<city> latitude longitude") | `33.749` / `-84.388` |
-| `DASH_THEME` | Colors: `blush`, `sage`, `ocean`, `lavender` or `peach` | `sage` |
+| `DASH_THEME` | Colors: `blush`, `sage`, `ocean`, `lavender`, `peach`, `red` or `blue` | `sage` |
 
 After saving, go to **Deployments**, press the **⋯** next to the newest one and choose
 **Redeploy**. Every time you add or change a variable, redeploy once.
@@ -46,7 +46,7 @@ https://my-dashboard.vercel.app/?key=sunflower-kettle-4821-river
 
 Anyone without the key sees a locked page.
 
-**Try the colors first:** add `&theme=sage` (or `blush`, `ocean`, `lavender`, `peach`) to the
+**Try the colors first:** add `&theme=sage` (or `blush`, `ocean`, `lavender`, `peach`, `red`, `blue`) to the
 address to preview a theme on that screen. `&theme=default` goes back to `DASH_THEME`.
 
 ## 4. Put it on your screen
@@ -102,8 +102,22 @@ This one takes about 15 more minutes and needs a free Supabase account.
    save the zip, then on the dashboard's Health card tap **Import Health history** and pick the file.
 7. Optional weight goal: `DASH_GOAL_WEIGHT_LB` and `DASH_GOAL_DATE`.
 
+Already set up Supabase before the Bills and budget card existed? Run `supabase/setup.sql` once more.
+It only adds what's missing.
+
 Your training plan lives in `lib/workouts.ts`. It starts as a sample week; ask someone
 comfortable with code to change it, or edit it right on GitHub (pencil icon).
+
+### Bills and budget
+Needs the Supabase steps above (the same `setup.sql` creates its tables). Then, on the dashboard's
+**Bills & budget** card:
+- **+ Bill:** add each monthly bill with its amount and the day of the month it's due (1 to 31).
+  Tap a bill to mark it paid for this month. Bills reset to unpaid each new month.
+- **Set budget:** type what you want to spend this month. The card shows what's left and about how
+  much a day that leaves.
+- **+ Spending:** add what you spend as you go, with an optional note.
+
+Nothing connects to a bank. You type it all in, and it's stored only in your own Supabase project.
 
 ### Blink cameras
 Needs the Supabase steps above. Open `https://my-dashboard.vercel.app/blink` on an unlocked screen

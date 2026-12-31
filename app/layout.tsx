@@ -51,6 +51,14 @@ f();addEventListener('resize',f);addEventListener('orientationchange',function()
 document.addEventListener('DOMContentLoaded',function(){f();var st=document.querySelector('.stage');if(st&&window.ResizeObserver){ro=new ResizeObserver(body);ro.observe(st)}});
 })();`;
 
+// [left %, top %, size px, twinkle seconds, delay seconds]: fixed, so every screen sees the same sky.
+const glints: [number, number, number, number, number][] = [
+  [4, 12, 14, 4.2, 0.3], [13, 52, 9, 3.6, 1.8], [21, 86, 12, 5, 2.6], [29, 6, 10, 4.6, 1.1], [37, 41, 16, 5.4, 3.2],
+  [46, 92, 9, 3.8, 0.7], [52, 18, 12, 4.4, 2.2], [61, 64, 10, 5.2, 1.4], [68, 4, 15, 4, 3.6], [76, 38, 9, 3.4, 0.5],
+  [83, 80, 13, 4.8, 2.9], [91, 22, 10, 4.1, 1.6], [96, 58, 14, 5.6, 0.9], [8, 72, 11, 4.3, 3.9], [57, 47, 8, 3.9, 2.4],
+  [88, 95, 9, 4.7, 1.2], [33, 68, 8, 3.7, 3.4], [72, 90, 12, 5.1, 0.2],
+];
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" data-theme={await theme()} suppressHydrationWarning>
@@ -60,6 +68,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body>
         {/* Soft glossy shapes behind the glass, so the frosting has something to blur. */}
         <div className="orbs" aria-hidden="true"><i className="o1" /><i className="o2" /><i className="o3" /><i className="o4" /><i className="o5" /></div>
+        {/* Twinkling glints behind the glass. */}
+        <div className="sparkles" aria-hidden="true">
+          {glints.map((g, i) => <i key={i} style={{ left: `${g[0]}%`, top: `${g[1]}%`, ["--s" as string]: `${g[2]}px`, ["--d" as string]: `${g[3]}s`, ["--w" as string]: `-${g[4]}s` }} />)}
+        </div>
         {children}
       </body>
     </html>

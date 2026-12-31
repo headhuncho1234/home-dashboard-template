@@ -148,6 +148,59 @@ html[data-theme="peach"] {
   --o5a: #ffe8db; --o5b: #fbc2a3; --o5c: #f09f78;
 }
 
+html[data-theme="red"] {
+  --bg: #fdf1f1;
+  --bg-2: #f8e1e1;
+  --ink: #3f2224;
+  --ink-2: #80575a;
+  --ink-3: #b38f91;
+  --accent: #ec7a7a;
+  --accent-deep: #c8323e;
+  --accent-soft: #f8c9c9;
+  --tint: 200, 55, 65;
+  --shade: 64, 26, 30;
+  --glass: 255, 246, 246;
+  --g1: #ffc4c4;
+  --g2: #ffd9c9;
+  --g3: #f5cde0;
+  --g4: #ffb7b7;
+  --g5: #fff5f5;
+  --b1: #fce7e7;
+  --b2: #f8dcdc;
+  --b3: #f7e3e6;
+  --o1a: #ffdada; --o1b: #f59a9a; --o1c: #e46a6f;
+  --o2a: #fff0e4; --o2b: #ffc4a8; --o2c: #f39b86;
+  --o3a: #fde4ef; --o3b: #f0b0cb; --o3c: #de86ab;
+  --o4a: #ffffff; --o4b: #ffd2d2; --o4c: #f4a3a7;
+  --o5a: #ffe5e5; --o5b: #f9b0b0; --o5c: #e9868b;
+}
+html[data-theme="blue"] {
+  --bg: #f0f4fd;
+  --bg-2: #e0e8fa;
+  --ink: #1c2647;
+  --ink-2: #4f5d86;
+  --ink-3: #8d98ba;
+  --accent: #7d9ff0;
+  --accent-deep: #2f5fd0;
+  --accent-soft: #c9d7f8;
+  --tint: 50, 90, 200;
+  --shade: 22, 32, 66;
+  --glass: 245, 248, 255;
+  --g1: #c4d4fb;
+  --g2: #d0e6fb;
+  --g3: #dccff7;
+  --g4: #b7cbf8;
+  --g5: #f5f8ff;
+  --b1: #e5ecfb;
+  --b2: #dae3f8;
+  --b3: #e3e7f9;
+  --o1a: #dde7fe; --o1b: #9bb6f3; --o1c: #6f8fe6;
+  --o2a: #e2f1fd; --o2b: #a9d2f3; --o2c: #7fb2e8;
+  --o3a: #ebe4fd; --o3b: #bcaaf1; --o3c: #957de2;
+  --o4a: #ffffff; --o4b: #cddafa; --o4c: #9fb5ee;
+  --o5a: #e1e9fd; --o5b: #abc0f4; --o5c: #7f9be8;
+}
+
 * { box-sizing: border-box; margin: 0; padding: 0; min-width: 0; }
 html, body { height: 100%; overflow: hidden; -webkit-tap-highlight-color: transparent; }
 /* iPad Safari enlarges text on its own in landscape, which overflows the fixed cards. Turn that off. */
@@ -284,9 +337,40 @@ body { color: var(--ink); font-family: var(--sans); font-size: 19px; line-height
 html:not(.portrait) .grid { grid-template-columns: repeat(20, minmax(0, 1fr)); }
 html:not(.portrait) .grid > .card { grid-column: span 5; }
 html:not(.portrait) .grid > .c-cal { grid-column: span 4; }
-html:not(.portrait) .grid > .c-read { grid-column: span 9; }
-.c-read .reading { grid-template-columns: 1fr 1fr; column-gap: 22px; align-content: start; }
-.c-read .reading .t { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+html:not(.portrait) .grid > .c-bud { grid-column: span 9; }
+/* Bills and budget */
+.bud { display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 12px 22px; min-height: 0; flex: 1; }
+.bud h3 { font-size: 12px; font-weight: 800; letter-spacing: 0.06em; color: var(--ink-3); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 8px; }
+.bud h3 span { color: var(--accent-deep); letter-spacing: 0; text-transform: none; font-size: 13px; }
+.bud-bills, .bud-side { display: flex; flex-direction: column; min-height: 0; }
+.bills { list-style: none; display: grid; gap: 6px; align-content: start; }
+.bill { all: unset; box-sizing: border-box; cursor: pointer; width: 100%; display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 7px 11px; border-radius: 12px; background: rgba(255, 255, 255, 0.45); border-left: 3px solid var(--accent); }
+.bill .box { width: 22px; height: 22px; border-radius: 7px; border: 2px solid var(--accent); display: grid; place-items: center; font-size: 14px; font-weight: 900; color: #fff; background: rgba(255, 255, 255, 0.6); }
+.bill .n { display: grid; font-weight: 700; font-size: 16px; line-height: 1.2; }
+.bill .n small { font-weight: 600; font-size: 12.5px; color: var(--ink-3); }
+.bill b { font-size: 16px; }
+.bill.paid { opacity: 0.6; border-left-color: var(--sage); }
+.bill.paid .box { background: var(--sage); border-color: var(--sage); }
+.bill.paid .n { text-decoration: line-through; text-decoration-color: var(--ink-3); }
+.bill.overdue { border-left-color: #c2413b; background: rgba(255, 236, 234, 0.7); }
+.bill.overdue .n small { color: #b3261e; font-weight: 800; }
+.bill.today .n small, .bill.soon .n small { color: var(--accent-deep); font-weight: 800; }
+.bud-left { display: flex; align-items: baseline; gap: 10px; }
+.bud-left b { font-family: var(--serif); font-size: 44px; line-height: 1; letter-spacing: -0.02em; }
+.bud-left span { font-weight: 700; color: var(--ink-2); }
+.bud-left.over b { color: #b3261e; }
+.bud .prog { height: 10px; border-radius: 999px; background: var(--accent-wash); overflow: hidden; margin: 10px 0 6px; }
+.bud .prog i { display: block; height: 100%; border-radius: inherit; background: var(--accent-deep); }
+.bud-meta { font-size: 13.5px; color: var(--ink-2); }
+.spends { list-style: none; display: grid; gap: 3px; margin-top: 10px; font-size: 14px; }
+.spends li { display: flex; justify-content: space-between; gap: 8px; color: var(--ink-2); border-bottom: 1px dashed var(--line); padding-bottom: 3px; }
+.bud-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.bud-actions > .pill, .bud-remove .pill { border: 0; cursor: pointer; font: 700 14px var(--sans); padding: 7px 14px; }
+.bud-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; width: 100%; }
+.bud-form input { font: 500 15px var(--sans); padding: 8px 12px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: var(--ink); min-width: 0; flex: 1 1 120px; }
+.bud-form .btn { padding: 8px 16px; font-size: 15px; }
+.bud-remove { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 13px; color: var(--ink-3); width: 100%; }
+html.phone .bud { grid-template-columns: 1fr; }
 html:not(.portrait) .grid > .c-health { grid-column: span 7; }
 html.portrait .grid > .c-health { grid-column: span 2; }
 
@@ -891,3 +975,26 @@ html.phone .grid .card:has(> a.cover) > header::after { order: 2; }
 html.phone .grid .card > header > small, html.phone .grid .card > header > .pill { order: 3; flex-basis: 100%; margin-left: 0; text-align: left; }
 html.phone .grid .card > header > small { background: none; padding: 0; border: 0; box-shadow: none; color: var(--ink-3); font-weight: 600; }
 html.phone .sheet .card > header > small { text-align: left; margin-left: 0; }
+
+
+/* Sparkle: twinkling glints behind the glass, a small star on every card's icon, and a little
+   glitter on accent buttons. Motion stops for anyone who has Reduce Motion turned on. */
+.sparkles { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sparkles i { position: absolute; width: var(--s, 14px); height: var(--s, 14px); background: #fff;
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
+  filter: drop-shadow(0 0 4px rgba(var(--tint), 0.55)); opacity: 0.85; animation: twinkle var(--d, 4s) ease-in-out var(--w, 0s) infinite; }
+.sparkles i:nth-child(3n) { background: var(--accent-soft); }
+@keyframes twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.55) rotate(0deg); } 50% { opacity: 0.95; transform: scale(1) rotate(25deg); } }
+.ic { position: relative; }
+.ic::after { content: ""; position: absolute; top: -5px; right: -5px; width: 11px; height: 11px; background: var(--accent-deep);
+  clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%); animation: twinkle 3.6s ease-in-out infinite; }
+.card:nth-child(2n) .ic::after { animation-delay: -1.2s; }
+.card:nth-child(3n) .ic::after { animation-delay: -2.4s; }
+.btn:not(.ghost), .dock a.on, .pill.hot, .pill.on, .imp-pick, .teabtn {
+  background-image: radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.6px), radial-gradient(circle at 72% 64%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.6px), radial-gradient(circle at 45% 20%, rgba(255, 255, 255, 0.5) 0 0.8px, transparent 1.4px), radial-gradient(circle at 88% 26%, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.6px);
+  background-size: 22px 22px, 26px 26px, 18px 18px, 30px 30px; }
+.teabtn { background-image: radial-gradient(circle at 18% 30%, rgba(255, 255, 255, 0.7) 0 1px, transparent 1.6px), radial-gradient(circle at 72% 64%, rgba(255, 255, 255, 0.6) 0 1px, transparent 1.6px), radial-gradient(circle at 30% 30%, var(--accent), var(--accent-deep)); background-size: 22px 22px, 26px 26px, auto; }
+.card h2::after { content: "✦"; font-style: normal; font-size: 0.55em; color: var(--accent); opacity: 0.8; margin-left: -4px; align-self: flex-start; }
+@media (prefers-reduced-motion: reduce) {
+  .sparkles i, .ic::after { animation: none; }
+}

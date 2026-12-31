@@ -60,3 +60,44 @@ create table if not exists public.dashboard_digest (
 );
 create index if not exists dashboard_digest_created_at_idx on public.dashboard_digest (created_at desc);
 alter table public.dashboard_digest enable row level security;
+
+-- Bills and budget card: everything is typed in on the dashboard. No bank connection.
+create extension if not exists pgcrypto;
+
+-- Monthly bills: name, amount and the day of the month it's due.
+create table if not exists public.budget_bills (
+  id uuid primary key default gen_random_uuid(),
+  name text not null,
+  amount numeric not null default 0,
+  due_day integer not null check (due_day between 1 and 31),
+  created_at timestamptz not null default now()
+);
+alter table public.budget_bills enable row level security;
+
+-- Which bills are paid in which month (YYYY-MM). Ticking a bill adds a row.
+create table if not exists public.budget_bill_paid (
+  bill_id uuid not null references public.budget_bills (id) on delete cascade,
+  month text not null,
+  paid_at timestamptz not null default now(),
+  primary key (bill_id, month)
+);
+alter table public.budget_bill_paid enable row level security;
+
+-- The spending budget for each month (YYYY-MM).
+create table if not exists public.budget_months (
+  month text primary key,
+  budget numeric not null,
+  updated_at timestamptz not null default now()
+);
+alter table public.budget_months enable row level security;
+
+-- Spending you add as you go.
+create table if not exists public.budget_spend (
+  id uuid primary key default gen_random_uuid(),
+  day date not null,
+  amount numeric not null,
+  note text,
+  created_at timestamptz not null default now()
+);
+create index if not exists budget_spend_day_idx on public.budget_spend (day desc);
+alter table public.budget_spend enable row level security;

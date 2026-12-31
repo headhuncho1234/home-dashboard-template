@@ -7,7 +7,6 @@ import WeatherIcon from "@/components/WeatherIcon";
 import { getCalendar, type CalEvent } from "@/lib/calendar";
 import { config } from "@/lib/config";
 import { addDays, daysBetween, fmtDay, todayKey } from "@/lib/dates";
-import { getReading, type FeedResult } from "@/lib/feeds";
 import { hairCall } from "@/lib/hair";
 import { getHealth, workoutLabel, type Health } from "@/lib/health";
 import { getPhotoOfTheDay } from "@/lib/photos";
@@ -20,6 +19,8 @@ import LocateButton from "@/components/LocateButton";
 import { sessionFor } from "@/lib/workouts";
 import * as sample from "@/lib/sample";
 import { getVerse, getQuote, type DailyVerse } from "@/lib/verse";
+import { getBudget, type Budget } from "@/lib/budget";
+import BudgetCard from "@/components/BudgetCard";
 
 
 const r = Math.round;
@@ -31,10 +32,10 @@ const wd = (key: string) => fmtDay(key, { weekday: "short" });
 export default async function Dashboard({ demo = false }: { demo?: boolean }) {
   const today = todayKey();
   const place = await getPlace();
-  const [weather, reading, health, cal, photo] = demo
-    ? await Promise.all([getWeather(place), getReading(), Promise.resolve(sample.health(today)), Promise.resolve(sample.calendar(today)), Promise.resolve({ ok: false as const, reason: "Sample view" })])
-    : await Promise.all([getWeather(place), getReading(), getHealth(), getCalendar(7), getPhotoOfTheDay(today)]);
-  const [verse, tea, digest] = await Promise.all([config.showVerse ? getVerse(today) : Promise.resolve(getQuote(today)), getTea().catch(() => []), demo ? Promise.resolve({ ok: false as const, reason: "Sample view" }) : getDigest()]);
+  const [weather, health, cal, photo] = demo
+    ? await Promise.all([getWeather(place), Promise.resolve(sample.health(today)), Promise.resolve(sample.calendar(today)), Promise.resolve({ ok: false as const, reason: "Sample view" })])
+    : await Promise.all([getWeather(place), getHealth(), getCalendar(7), getPhotoOfTheDay(today)]);
+  const [verse, tea, digest, budget] = await Promise.all([config.showVerse ? getVerse(today) : Promise.resolve(getQuote(today)), getTea().catch(() => []), demo ? Promise.resolve({ ok: false as const, reason: "Sample view" }) : getDigest(), demo ? Promise.resolve(sample.budget(today)) : getBudget()]);
   const photoSrc = photo.ok ? photo.data.url : "/sun/sunset.jpg";
   const caption = config.photoCaption || (photo.ok ? photo.data.caption : "") || (photo.ok ? "" : "Add an iCloud shared album to show your photos");
 
@@ -66,7 +67,7 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
       </section>
 
       <section className="kpis">
-        <Kpis weather={weather} health={health} cal={cal} today={today} />
+        <Kpis weather={weather} health={health} cal={cal} budget={budget} today={today} />
       </section>
 
       <section className="grid">
@@ -76,9 +77,9 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
           {cal.ok ? <Agenda events={cal.data} today={today} /> : <Empty what="Your calendar" how={cal.reason} />}
         </div>
 
-        <div className="card span2 c-read">
-          <header><h2><span className="ic"><Icon name="book" size={18} /></span>Reading</h2><small>Top story from each feed</small></header>
-          <Reading feeds={reading} />
+        <div className="card span2 c-bud">
+          <header><h2><span className="ic"><Icon name="wallet" size={18} /></span>Bills &amp; budget</h2>{budget.ok && budget.data.bills.some((x) => x.status === "overdue") ? <span className="pill hot">Bill overdue</span> : <small>{budget.ok ? budget.data.monthLabel : ""}</small>}</header>
+          {budget.ok ? <BudgetCard b={budget.data} demo={demo} /> : <Empty what="Bills and budget" how={budget.reason} />}
         </div>
 
         <div className="card c-health">
@@ -187,14 +188,17 @@ function Verse({ v }: { v: DailyVerse }) {
   );
 }
 
-function Kpis({ weather, health, cal, today }: { weather: Result<Weather>; health: Result<Health>; cal: Result<CalEvent[]>; today: string }) {
+function Kpis({ weather, health, cal, budget, today }: { weather: Result<Weather>; health: Result<Health>; cal: Result<CalEvent[]>; budget: Result<Budget>; today: string }) {
   const tiles: { icon: string; label: string; value: React.ReactNode; sub: string; tone?: "up" | "down"; href?: string }[] = [];
   tiles.push(weather.ok
     ? { icon: "sun", label: "Today", value: <>{r(weather.data.today.high)}°<small>high</small></>, sub: `Low ${r(weather.data.today.low)}° · ${describe(weather.data.now.code).label}` }
     : { icon: "sun", label: "Today", value: "—", sub: "Weather isn't loading" });
-  tiles.push(weather.ok
-    ? { icon: "drop", label: "Rain chance", value: <>{r(weather.data.today.rainChance)}<small>%</small></>, sub: weather.data.today.rainChance >= 50 ? "Bring an umbrella" : "Looks dry" }
-    : { icon: "drop", label: "Rain chance", value: "—", sub: "Weather isn't loading" });
+  const nextBill = budget.ok ? budget.data.bills.find((x) => !x.paid) : undefined;
+  tiles.push(nextBill
+    ? { icon: "wallet", label: "Next bill", value: <>{nextBill.inDays < 0 ? "Late" : nextBill.inDays === 0 ? "Today" : <>{nextBill.inDays}<small>{nextBill.inDays === 1 ? "day" : "days"}</small></>}</>, sub: `${nextBill.name} · ${nextBill.amount.toLocaleString("en-US", { style: "currency", currency: "USD" })}`, tone: nextBill.inDays < 0 ? "down" : undefined }
+    : budget.ok
+      ? { icon: "wallet", label: "Next bill", value: "—", sub: budget.data.bills.length ? "All paid this month" : "No bills added" }
+      : { icon: "wallet", label: "Next bill", value: "—", sub: "Not connected yet" });
   const mins = health.ok ? health.data.workoutsToday.reduce((a, w) => a + w.minutes, 0) : 0;
   tiles.push(health.ok
     ? { icon: "heart", label: "Moved today", value: <>{r(mins)}<small>min</small></>, sub: mins ? `${health.data.workoutsToday.length} workout${health.data.workoutsToday.length === 1 ? "" : "s"} logged` : "No workout logged yet", tone: mins ? "up" : undefined }
@@ -336,18 +340,6 @@ function Week({ w }: { w: Weather }) {
   );
 }
 
-function Reading({ feeds }: { feeds: FeedResult[] }) {
-  const items = feeds.flatMap((f) => (f.result.ok ? [{ label: f.feed.label, a: f.result.data[0] }] : []));
-  if (!items.length) return <Empty what="Reading list" how="Couldn't load right now" />;
-  return (
-    <ul className="reading">
-      {items.map(({ label, a }) => (
-        <li key={label}><a href={a.link} target="_blank" rel="noopener noreferrer"><span className="s">{label.toUpperCase()}{a.source ? ` · ${a.source}` : ""}</span><span className="t">{a.title}</span></a></li>
-      ))}
-    </ul>
-  );
-}
-
 function Workout({ today, health }: { today: string; health: Result<Health> }) {
   const s = sessionFor(today);
   const done = health.ok ? health.data.workoutsToday : [];
@@ -392,5 +384,6 @@ function forecastUrl(p: Place) {
 function kpiHref(icon: string) {
   if (icon === "moon" || icon === "scale" || icon === "heart") return "x-apple-health://";
   if (icon === "calendar") return "calshow://";
+  if (icon === "drop") return null;
   return null;
 }

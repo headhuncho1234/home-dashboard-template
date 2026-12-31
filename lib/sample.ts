@@ -3,6 +3,7 @@ import type { CalEvent } from "./calendar";
 import { addDays } from "./dates";
 import type { Health } from "./health";
 import type { Result } from "./result";
+import { shapeBudget, type Budget } from "./budget";
 
 const ok = <T,>(data: T): Result<T> => ({ ok: true, data });
 
@@ -29,4 +30,20 @@ export function health(today: string): Result<Health> {
     weightTrend,
     receivedAt: new Date().toISOString(),
   });
+}
+
+export function budget(today: string): Result<Budget> {
+  const bills = [
+    { id: "s1", name: "Rent", amount: 1450, due_day: 1 },
+    { id: "s2", name: "Phone", amount: 65, due_day: 12 },
+    { id: "s3", name: "Car insurance", amount: 118, due_day: 18 },
+    { id: "s4", name: "Streaming", amount: 15.49, due_day: 22 },
+    { id: "s5", name: "Electric", amount: 92, due_day: 27 },
+  ];
+  const spend = [
+    { id: "p1", day: today, amount: 42.18, note: "Groceries" },
+    { id: "p2", day: addDays(today, -1), amount: 18, note: "Lunch" },
+    { id: "p3", day: addDays(today, -2), amount: 60, note: "Gas" },
+  ];
+  return ok(shapeBudget(today, { budget: 900, bills, paidIds: new Set(["s1"]), spend }));
 }

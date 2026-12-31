@@ -10,7 +10,7 @@ const num = (v: string | undefined, fallback: number | null) => {
 const txt = (v: string | undefined) => v?.trim() || "";
 const on = (v: string | undefined) => /^(1|on|yes|true)$/i.test(v?.trim() ?? "");
 
-export const themes = ["blush", "sage", "ocean", "lavender", "peach"] as const;
+export const themes = ["blush", "sage", "ocean", "lavender", "peach", "red", "blue"] as const;
 export type Theme = (typeof themes)[number];
 export const pickTheme = (v?: string): Theme => (themes as readonly string[]).includes(v?.trim().toLowerCase() ?? "") ? (v!.trim().toLowerCase() as Theme) : "ocean";
 
@@ -22,7 +22,7 @@ export const config = {
     lat: num(process.env.DASH_LAT, 40.7128) as number,
     lon: num(process.env.DASH_LON, -74.006) as number,
   },
-  // Color theme: blush, sage, ocean, lavender or peach. ?theme=sage previews one on a screen.
+  // Color theme: blush, sage, ocean, lavender, peach, red or blue. ?theme=sage previews one on a screen.
   theme: pickTheme(process.env.DASH_THEME),
   // Optional second clock in the greeting card, e.g. a city where family lives.
   secondClock: process.env.DASH_SECOND_TZ
@@ -58,4 +58,4 @@ export const config = {
 };
 
 // Browser bar and home-screen colors for each theme.
-export const themeColor: Record<Theme, string> = {blush: "#f7dbe3",  sage: "#dfece2",  ocean: "#dbe8f3",  lavender: "#e9e1f4",  peach: "#f8e2d4"};
+export const themeColor: Record<Theme, string> = {blush: "#f7dbe3",  sage: "#dfece2",  ocean: "#dbe8f3",  lavender: "#e9e1f4",  peach: "#f8e2d4", red: "#f9dfe0", blue: "#dbe4f8"};
