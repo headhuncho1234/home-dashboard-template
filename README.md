@@ -9,7 +9,7 @@ cameras and an optional morning digest. Five color themes.
 
 ## One-click deploy
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fheadhuncho1234%2Fhome-dashboard-template&project-name=my-dashboard&repository-name=my-dashboard&env=DASH_ACCESS_KEY,DASH_NAME,DASH_THEME&envDescription=DASH_ACCESS_KEY%20is%20a%20password%20you%20make%20up.%20DASH_THEME%20is%20blush%2C%20sage%2C%20ocean%2C%20lavender%20or%20sunset.&envLink=https%3A%2F%2Fgithub.com%2Fheadhuncho1234%2Fhome-dashboard-template%2Fblob%2Fmain%2FSETUP.md)
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fheadhuncho1234%2Fhome-dashboard-template&project-name=my-dashboard&repository-name=my-dashboard&env=DASH_ACCESS_KEY,DASH_NAME,DASH_THEME&envDescription=DASH_ACCESS_KEY%20is%20a%20password%20you%20make%20up.%20DASH_THEME%20is%20blush%2C%20sage%2C%20ocean%2C%20lavender%20or%20peach.&envLink=https%3A%2F%2Fgithub.com%2Fheadhuncho1234%2Fhome-dashboard-template%2Fblob%2Fmain%2FSETUP.md)
 
 The button copies this repository into your own GitHub and deploys it. It only works if you can
 see this repository (it's public, or you were invited to it).

@@ -33,7 +33,7 @@ In Vercel, open your project > **Settings** > **Environment Variables**. Add the
 | `DASH_TZ` | Your time zone | `America/New_York` or `America/Chicago` |
 | `DASH_LOCATION_LABEL` | Your city | `Atlanta` |
 | `DASH_LAT` / `DASH_LON` | Your city's latitude and longitude (search "<city> latitude longitude") | `33.749` / `-84.388` |
-| `DASH_THEME` | Colors: `blush`, `sage`, `ocean`, `lavender` or `sunset` | `sage` |
+| `DASH_THEME` | Colors: `blush`, `sage`, `ocean`, `lavender` or `peach` | `sage` |
 
 After saving, go to **Deployments**, press the **⋯** next to the newest one and choose
 **Redeploy**. Every time you add or change a variable, redeploy once.
@@ -46,7 +46,7 @@ https://my-dashboard.vercel.app/?key=sunflower-kettle-4821-river
 
 Anyone without the key sees a locked page.
 
-**Try the colors first:** add `&theme=sage` (or `blush`, `ocean`, `lavender`, `sunset`) to the
+**Try the colors first:** add `&theme=sage` (or `blush`, `ocean`, `lavender`, `peach`) to the
 address to preview a theme on that screen. `&theme=default` goes back to `DASH_THEME`.
 
 ## 4. Put it on your screen
