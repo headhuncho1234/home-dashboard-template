@@ -2,7 +2,7 @@
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  // The Photo tile's picture lives in private/ and ships only with its own route.
-  outputFileTracingIncludes: { "/api/photo": ["./private/**"] },
+  // The "Set up now" button reads the table setup script at run time.
+  outputFileTracingIncludes: { "/api/setup-db": ["./supabase/setup.sql"] },
 };
 export default nextConfig;

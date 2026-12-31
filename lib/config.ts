@@ -59,3 +59,7 @@ export const config = {
 
 // Browser bar and home-screen colors for each theme.
 export const themeColor: Record<Theme, string> = {blush: "#f7dbe3",  sage: "#dfece2",  ocean: "#dbe8f3",  lavender: "#e9e1f4",  peach: "#f8e2d4", red: "#f9dfe0", blue: "#dbe4f8"};
+
+// One-click "own copy": Vercel copies this repo, asks for a dashboard password and makes a free
+// Supabase database for it. The build then creates the tables (scripts/setup-db.mjs).
+export const OWN_COPY_URL = "https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fheadhuncho1234%2Fhome-dashboard-template&project-name=my-dashboard&repository-name=my-dashboard&env=DASH_ACCESS_KEY&envDescription=Make%20up%20a%20password%20for%20your%20dashboard.%20You%27ll%20type%20it%20once%20on%20each%20screen.&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22supabase%22%2C%22productSlug%22%3A%22supabase%22%2C%22protocol%22%3A%22storage%22%7D%5D";

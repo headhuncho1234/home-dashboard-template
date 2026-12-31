@@ -1032,3 +1032,27 @@ html.phone .sheet .card > header > small { text-align: left; margin-left: 0; }
 .setup .hits { display: flex; flex-wrap: wrap; gap: 6px; }
 .setup .hits .pill { border: 0; cursor: pointer; font: 700 14px var(--sans); padding: 8px 12px; }
 .linkish { all: unset; cursor: pointer; font: 700 15px var(--sans); color: var(--accent-deep); }
+
+/* Connect buttons on cards that aren't set up yet, and the Connect pages */
+.connectbtn { justify-self: start; position: relative; z-index: 2; padding: 9px 18px; font-size: 15px; margin-top: 4px; display: inline-block; }
+.empty .connectbtn { margin-top: 8px; }
+.photo .connectbtn.onphoto { position: absolute; top: 14px; left: 14px; z-index: 3; }
+.connect header .pill.link { margin-left: auto; }
+.connect h3 { font-size: 13px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: var(--ink-3); margin-top: 6px; }
+.connect p { line-height: 1.45; }
+.connect ol { display: grid; gap: 10px; padding-left: 22px; line-height: 1.45; }
+.connect ol li::marker { font-weight: 800; color: var(--accent-deep); }
+.connect a:not(.btn):not(.pill) { color: var(--accent-deep); }
+.connect > .btn { justify-self: start; }
+.copyrow { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 6px 0; padding: 8px 10px; border-radius: 12px; background: rgba(255, 255, 255, 0.6); border: 1px solid var(--line); }
+.copyrow .k { font-size: 12px; font-weight: 800; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.05em; }
+.copyrow code { flex: 1 1 200px; font-size: 13px; word-break: break-all; }
+.copyrow .pill { border: 0; cursor: pointer; font: 700 13px var(--sans); }
+/* To-dos saved on this screen */
+.ltodos { display: flex; flex-direction: column; gap: 10px; min-height: 0; flex: 1; }
+.ltodos .chk { display: flex; align-items: center; gap: 10px; }
+.ltodos .chk .box { all: unset; cursor: pointer; flex: none; width: 24px; height: 24px; border-radius: 8px; border: 2px solid var(--accent); display: grid; place-items: center; color: #fff; font-weight: 900; background: rgba(255, 255, 255, 0.6); }
+.ltodos .chk.on .box { background: var(--accent-deep); border-color: var(--accent-deep); }
+.ltodos .chk.on .t { text-decoration: line-through; color: var(--ink-3); }
+.ltodos .chk .t { flex: 1; }
+.ltodos .chk .x { all: unset; cursor: pointer; color: var(--ink-3); font-size: 20px; padding: 0 6px; }

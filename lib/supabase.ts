@@ -1,7 +1,8 @@
 import { cleanKey, cleanUrl, supaHeaders } from "./supakey";
 // Minimal Supabase REST client for the server. No SDK needed.
 const url = cleanUrl(process.env.SUPABASE_URL);
-const key = cleanKey(process.env.SUPABASE_SERVICE_ROLE_KEY);
+// SUPABASE_SECRET_KEY is the name Vercel's Supabase integration uses.
+const key = cleanKey(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY);
 
 export const supabaseConfigured = Boolean(url && key);
 

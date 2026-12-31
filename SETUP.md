@@ -15,17 +15,34 @@ Everything you set and type (your name, city, colors, bills) is saved **on that 
 Nobody else who opens the same link sees it. Using a second screen? Open the link there and do
 the same three steps.
 
-## Or: your own copy (about 10 minutes)
+## Anything that says "Connect"
 
-You need a free GitHub account and a free Vercel account.
+Cards that aren't set up yet have a **Connect** button (or say **Tap to connect**). Tap it and
+follow the steps on screen. Nothing needs code.
 
-1. Open **README.md** in this repository and press the black **Deploy** button.
-2. Vercel asks you to sign in. Choose **Continue with GitHub** and make a GitHub account if you don't have one.
-3. Vercel shows a box called **Create Git Repository**. Leave the name as it is and press **Create**.
-4. Wait about a minute. When you see confetti, press **Continue to Dashboard**, then the picture of your site.
-   The **Make it yours** screen opens. Do the three steps above.
+- **Calendar** and **Photos:** copy a link from your iPhone and paste it in. Works on the shared link.
+- **Apple Health** (sleep, steps, workouts) and **Blink cameras:** these keep private data, so they
+  need **your own copy** of the dashboard with your own password and database. The Connect screen
+  has a **Make my own copy** button that does it for you (about 10 minutes, free).
+- **Morning email digest:** needs your own Claude account. Skip it; a reading list and a to-do list
+  show instead.
 
-Save the address Vercel gives you (it ends in `.vercel.app`). That's your dashboard.
+### What costs money
+- The dashboard, Vercel (website) and Supabase (database): **free**.
+- **Health Auto Export** (only for Apple Health): free to download; sending data automatically
+  needs its Premium upgrade, $1.99 a month, $6.99 a year or $24.99 once (US App Store).
+
+## Your own copy (only for Apple Health or Blink)
+
+1. Tap **Connect** on the Health card, then **Make my own copy**
+   ([or this link](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fheadhuncho1234%2Fhome-dashboard-template&project-name=my-dashboard&repository-name=my-dashboard&env=DASH_ACCESS_KEY&envDescription=Make%20up%20a%20password%20for%20your%20dashboard.%20You%27ll%20type%20it%20once%20on%20each%20screen.&stores=%5B%7B%22type%22%3A%22integration%22%2C%22integrationSlug%22%3A%22supabase%22%2C%22productSlug%22%3A%22supabase%22%2C%22protocol%22%3A%22storage%22%7D%5D)).
+2. Sign up with **Continue with GitHub** (it helps you make a free account if needed).
+3. When it asks for **DASH_ACCESS_KEY**, make up a password for your dashboard. Write it down.
+4. When it asks to add **Supabase**, pick the **free** plan.
+5. Tap **Deploy** and wait about 2 minutes. When you see confetti, open your new site.
+6. Type your password, do the **Make it yours** screen, then tap **Connect** on the Health card again.
+
+Save your new site's address (it ends in `.vercel.app`). That's your dashboard from now on.
 
 ## Put it on your screen
 
@@ -44,27 +61,10 @@ Save the address Vercel gives you (it ends in `.vercel.app`). That's your dashbo
 - **Weather:** if it shows the wrong city, tap the location button on the weather card, or change it in Setup.
 - **Change your name, city, calendar or photos:** tap **Colors**, then **Change name, city and more**.
 
-## Optional extras
-
-You can add these in Setup (tap **+ Add your calendar or photos**):
-
-- **Your calendar.** On iPhone: Calendar app > **Calendars** > ⓘ next to a calendar > turn on
-  **Public Calendar** > **Share Link** > **Copy**, then paste it in Setup.
-  On Google Calendar (computer): Settings > your calendar > **Secret address in iCal format**.
-  Keep this link private: anyone who has it can read that calendar.
-- **Photo of the day.** Photos app > make a **Shared Album** > tap the People icon > turn on
-  **Public Website** > **Share Link** > **Copy**, then paste it in Setup.
-
-These need a little more setup by someone comfortable with tech. Skip them if you like; the
-dashboard works without them:
-
-- Sleep, steps and workouts from Apple Health, with bills shared across all your screens
-  (needs a free Supabase database, see "For whoever set this up" in README.md)
-- Blink camera snapshots
-
 ## If something looks off
 
 - **The Setup screen keeps coming back:** this screen may be in private browsing. Use a normal tab.
+- **I made my own copy and my bills are gone:** bills typed on the shared link stay there. Add them again on your copy; from then on every screen shares them.
 - **My bills disappeared:** they're saved per screen and per browser. Check you're on the same screen
   and browser you added them in. Clearing the browser's data also clears them.
 - **The clock is wrong:** check the screen's own time zone setting; the dashboard follows it.

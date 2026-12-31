@@ -41,7 +41,7 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
   const [verse, tea, digest, budget, reading] = await Promise.all([config.showVerse ? getVerse(today) : Promise.resolve(getQuote(today)), getTea().catch(() => []), demo ? Promise.resolve({ ok: false as const, reason: "Sample view" }) : getDigest(), demo ? Promise.resolve(sample.budget(today)) : getBudget(tz), getReading()]);
   const budgetMode = demo ? "demo" as const : budgetOnServer ? "server" as const : "local" as const;
   const photoSrc = photo.ok ? photo.data.url : "/sun/sunset.jpg";
-  const caption = config.photoCaption || (photo.ok ? photo.data.caption : "") || (photo.ok ? "" : "Add a photo album in Setup to see your photos here");
+  const caption = config.photoCaption || (photo.ok ? photo.data.caption : "") || (photo.ok ? "" : "");
 
   return (
     <>
@@ -60,6 +60,7 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
             <div className="together"><b>{daysBetween(config.countSince, today).toLocaleString("en-US")}</b><span>{config.countLabel}</span><small>since {fmtDay(config.countSince, { month: "short", day: "numeric", year: "numeric" })}</small></div>
           ) : null}
           <figcaption className="cap"><b>{config.photoTitle}</b>{caption ? <span>{caption}</span> : null}</figcaption>
+          {!photo.ok && !demo ? <a className="btn connectbtn onphoto" href="/connect/photos">Add photos</a> : null}
         </figure>
         <div className="card sun">
           {weather.ok ? <Sun w={weather.data} /> : <Empty what="Sunrise and sunset" how={weather.reason} />}
@@ -76,9 +77,9 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
 
       <section className="grid">
         <div className="card c-cal">
-          <Cover href="calshow://" label="Open Calendar" />
+          {cal.ok ? <Cover href="calshow://" label="Open Calendar" /> : null}
           <header><h2><span className="ic"><Icon name="calendar" size={18} /></span>Coming up</h2><small /></header>
-          {cal.ok ? <Agenda events={cal.data} today={today} /> : <Empty what="Your calendar" how={cal.reason === "Not connected yet" ? <>Add your calendar link in <a href="/setup">Setup</a>.</> : cal.reason} />}
+          {cal.ok ? <Agenda events={cal.data} today={today} /> : <Empty what="Your calendar" how={cal.reason === "Not connected yet" ? "See your events here." : cal.reason} connect="calendar" />}
         </div>
 
         <div className="card span2 c-bud">
@@ -87,9 +88,9 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
         </div>
 
         <div className="card c-health">
-          <Cover href="x-apple-health://" label="Open Health" />
+          {health.ok ? <Cover href="x-apple-health://" label="Open Health" /> : null}
           <header><h2><span className="ic"><Icon name="heart" size={18} /></span>Health</h2><small>{health.ok ? "Apple Health" : ""}</small></header>
-          {health.ok ? <HealthCard h={health.data} today={today} /> : <Empty what="Sleep, workouts, weight" how="Optional extra for iPhone. See the setup guide." />}
+          {health.ok ? <HealthCard h={health.data} today={today} /> : <Empty what="Sleep, workouts, weight" how="From Apple Health on your iPhone." connect="health" />}
         </div>
 
         <div className="card">
@@ -164,8 +165,8 @@ function DigestCard({ d }: { d: Digest }) {
   );
 }
 
-function Empty({ what, how }: { what: string; how: React.ReactNode }) {
-  return <div className="empty"><b>{what}</b><span>{how}</span></div>;
+function Empty({ what, how, connect }: { what: string; how: React.ReactNode; connect?: string }) {
+  return <div className="empty"><b>{what}</b><span>{how}</span>{connect ? <a className="btn connectbtn" href={`/connect/${connect}`}>Connect</a> : null}</div>;
 }
 
 function WeatherNow({ w, place }: { w: Weather; place: Place }) {
@@ -228,27 +229,27 @@ function Kpis({ weather, health, cal, budget, today }: { weather: Result<Weather
   const mins = health.ok ? health.data.workoutsToday.reduce((a, w) => a + w.minutes, 0) : 0;
   tiles.push(health.ok
     ? { icon: "heart", label: "Moved today", value: <>{r(mins)}<small>min</small></>, sub: mins ? `${health.data.workoutsToday.length} workout${health.data.workoutsToday.length === 1 ? "" : "s"} logged` : "No workout logged yet", tone: mins ? "up" : undefined }
-    : { icon: "heart", label: "Moved today", value: "—", sub: "Optional extra" });
+    : { icon: "heart", label: "Moved today", value: "—", sub: "Tap to connect", href: "/connect/health" });
   tiles.push(health.ok && health.data.sleep
     ? { icon: "moon", label: "Sleep last night", value: <>{health.data.sleep.hours.toFixed(1)}<small>hr</small></>, sub: avgSub(health.data) }
-    : { icon: "moon", label: "Sleep last night", value: "—", sub: "Optional extra" });
+    : { icon: "moon", label: "Sleep last night", value: "—", sub: "Tap to connect", href: "/connect/health" });
   const toGoal = health.ok && health.data.weight && health.data.goalLb !== null ? health.data.weight.lb - health.data.goalLb : undefined;
   const upcoming = cal.ok ? cal.data.find((e) => e.day > today || (e.day === today && !e.allDay && e.ts > Date.now())) : undefined;
   tiles.push(toGoal !== undefined
     ? { icon: "scale", label: "To goal weight", value: <>{Math.abs(toGoal).toFixed(1)}<small>lb</small></>, sub: paceSub(health.ok ? health.data : undefined, today) ?? deltaSub(health.ok ? health.data : undefined), tone: deltaTone(health.ok ? health.data : undefined) }
     : upcoming
       ? { icon: "calendar", label: "Next up", value: <>{upcoming.day === today ? upcoming.start : fmtDay(upcoming.day, { weekday: "short" })}</>, sub: upcoming.title }
-      : { icon: "calendar", label: "Next up", value: "—", sub: cal.ok ? "Nothing coming up" : "Add your calendar in Setup" });
+      : { icon: "calendar", label: "Next up", value: "—", sub: cal.ok ? "Nothing coming up" : "Tap to connect", ...(cal.ok ? {} : { href: "/connect/calendar" }) });
   const todays = cal.ok ? cal.data.filter((e) => e.day === today) : [];
   tiles.push(cal.ok
     ? { icon: "calendar", label: "Events today", value: <>{todays.length}<small>{todays.length === 1 ? "event" : "events"}</small></>, sub: todays.find((e) => !e.allDay)?.title ?? "Nothing timed today" }
-    : { icon: "calendar", label: "Events today", value: "—", sub: "Add your calendar in Setup" });
+    : { icon: "calendar", label: "Events today", value: "—", sub: "Tap to connect", href: "/connect/calendar" });
 
   return (
     <>
       {tiles.map((t) => (
         <div key={t.label} className="card kpi">
-          {kpiHref(t.icon) ? <Cover href={kpiHref(t.icon)!} label={t.label} /> : null}
+          {t.href ?? kpiHref(t.icon) ? <Cover href={(t.href ?? kpiHref(t.icon))!} label={t.label} /> : null}
           <span className="ic"><Icon name={t.icon} /></span>
           <div><div className="l">{t.label}</div><div className="v">{t.value}</div><div className={`s ${t.tone ?? ""}`}>{t.sub}</div></div>
         </div>

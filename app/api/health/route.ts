@@ -1,11 +1,12 @@
 import { timingSafeEqual } from "node:crypto";
 import { sb, supabaseConfigured } from "@/lib/supabase";
 import { mirrorPayload } from "@/lib/healthsync";
+import { healthSecret } from "@/lib/ownkeys";
 
 export const dynamic = "force-dynamic";
 
 function authorized(req: Request) {
-  const secret = process.env.HEALTH_WEBHOOK_SECRET;
+  const secret = healthSecret();
   if (!secret) return false;
   const got = Buffer.from(req.headers.get("authorization") ?? "");
   const want = Buffer.from(`Bearer ${secret}`);

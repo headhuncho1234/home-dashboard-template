@@ -32,7 +32,7 @@ export function proxy(req: NextRequest) {
 function gate(req: NextRequest) {
   const key = process.env.DASH_ACCESS_KEY;
   const { pathname, searchParams } = req.nextUrl;
-  if (pathname.startsWith("/api/health") || pathname.startsWith("/api/digest") || pathname === "/locked" || pathname === "/demo" || pathname === "/demo/home" || pathname === "/demo/history" || pathname === "/demo/workout" || pathname.startsWith("/icons/") || pathname.startsWith("/sun/") || pathname === "/icon.svg" || pathname === "/manifest.webmanifest") return NextResponse.next();
+  if (pathname.startsWith("/api/health") || pathname.startsWith("/api/digest") || pathname === "/api/unlock" || pathname === "/locked" || pathname === "/demo" || pathname === "/demo/home" || pathname === "/demo/history" || pathname === "/demo/workout" || pathname.startsWith("/icons/") || pathname.startsWith("/sun/") || pathname === "/icon.svg" || pathname === "/manifest.webmanifest") return NextResponse.next();
   if (!key) return NextResponse.next(); // page itself hides personal cards until a key is set
 
   const given = searchParams.get("key");

@@ -1,5 +1,6 @@
 import ClipStrip from "@/components/ClipStrip";
 import TaskChecks from "@/components/TaskChecks";
+import LocalTodos from "@/components/LocalTodos";
 import AutoRefresh from "@/components/AutoRefresh";
 import Dock from "@/components/Dock";
 import Clock from "@/components/Clock";
@@ -45,13 +46,22 @@ export default async function HomeView({ demo = false }: { demo?: boolean }) {
           <Cameras blink={blink} />
         </div>
 
-        <div className="side">
-          <Inbox digest={digest} />
-          <div className="duo">
-            <Todos digest={digest} />
-            <ClaudeTasks digest={digest} />
+        {digest.ok || demo ? (
+          <div className="side">
+            <Inbox digest={digest} />
+            <div className="duo">
+              <Todos digest={digest} />
+              <ClaudeTasks digest={digest} />
+            </div>
           </div>
-        </div>
+        ) : (
+          <div className="side">
+            <div className="card">
+              <header><h2><span className="ic"><Icon name="check" size={18} /></span>To-dos</h2><small>Saved on this screen</small></header>
+              <LocalTodos />
+            </div>
+          </div>
+        )}
 
         <div className="card clips">
           <header><h2><span className="ic"><Icon name="camera" size={18} /></span>Motion today</h2><small>{blink.state === "ok" && blink.clips.length > 4 ? `${blink.clips.length} clips · swipe for more` : "Last 24 hours"}</small></header>
@@ -70,7 +80,7 @@ function Empty({ what, how }: { what: string; how: React.ReactNode }) {
 }
 
 function Cameras({ blink }: { blink: BlinkState }) {
-  if (!personalAllowed) return <Empty what="Locked" how={lockedReason} />;
+  if (!personalAllowed || !supabaseConfigured) return <Empty what="Blink cameras" how={<>See snapshots from your Blink cameras. <a className="btn connectbtn" href="/connect/cameras">Connect</a></>} />;
   if (blink.state === "off") return <Empty what="Connect Blink" how={<>Open <a href="/blink">the Blink page</a> on this screen to sign in.</>} />;
   if (blink.state === "error") return <Empty what="Blink isn't answering" how={<>{blink.reason}. <a href="/blink">Sign in again</a>.</>} />;
   if (!blink.cameras.length) return <Empty what="No cameras" how="Blink didn't list any cameras on this account." />;
