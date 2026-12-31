@@ -1,136 +1,70 @@
-# Set up your own home dashboard
+# Your home dashboard: setup
 
-About 20 minutes for the basics. You need a free GitHub account and a free Vercel account.
-No coding. Everything personal is typed into Vercel, never into the code.
+No coding, no passwords to make up, no settings to type in.
 
-The dashboard works on an Echo Show 15, an iPad, a computer or a phone.
+## Easiest: someone sends you a link
 
-## 1. Get your own copy
+If a friend already put the dashboard online, they send you its address
+(like `https://something.vercel.app`). Then:
 
-**Easiest:** press the **Deploy** button in `README.md`. Vercel copies the dashboard into your
-GitHub and puts it online in one go. Skip to step 3.
+1. Open the link on your iPad, phone, computer or Echo Show.
+2. The **Make it yours** screen opens. Type your first name, find your city, and tap the colors you like.
+3. Tap **Save and open my dashboard**. Done.
 
-**Or by hand:**
-1. On this repository's GitHub page, press **Use this template** > **Create a new repository**.
-   Name it anything (for example `my-dashboard`) and choose **Private**.
-2. Go to [vercel.com](https://vercel.com), sign in with GitHub, press **Add New** > **Project**,
-   pick your new repository and press **Deploy**. Don't change any build settings.
+Everything you set and type (your name, city, colors, bills) is saved **on that screen only**.
+Nobody else who opens the same link sees it. Using a second screen? Open the link there and do
+the same three steps.
 
-## 2. Open it
+## Or: your own copy (about 10 minutes)
 
-Vercel shows your site's address, like `https://my-dashboard.vercel.app`. Open it. You'll see
-the clock, the weather for New York and sample cards. That means it works.
+You need a free GitHub account and a free Vercel account.
 
-## 3. Lock it and make it yours
+1. Open **README.md** in this repository and press the black **Deploy** button.
+2. Vercel asks you to sign in. Choose **Continue with GitHub** and make a GitHub account if you don't have one.
+3. Vercel shows a box called **Create Git Repository**. Leave the name as it is and press **Create**.
+4. Wait about a minute. When you see confetti, press **Continue to Dashboard**, then the picture of your site.
+   The **Make it yours** screen opens. Do the three steps above.
 
-In Vercel, open your project > **Settings** > **Environment Variables**. Add these one at a time
-(Name on the left, Value on the right), then press **Save**.
+Save the address Vercel gives you (it ends in `.vercel.app`). That's your dashboard.
 
-| Name | What to put | Example |
-| --- | --- | --- |
-| `DASH_ACCESS_KEY` | A long password you make up. Required. | `sunflower-kettle-4821-river` |
-| `DASH_NAME` | Your first name, for the greeting | `Jasmine` |
-| `DASH_TZ` | Your time zone | `America/New_York` or `America/Chicago` |
-| `DASH_LOCATION_LABEL` | Your city | `Atlanta` |
-| `DASH_LAT` / `DASH_LON` | Your city's latitude and longitude (search "<city> latitude longitude") | `33.749` / `-84.388` |
-| `DASH_THEME` | Colors: `blush`, `sage`, `ocean`, `lavender`, `peach`, `red` or `blue` | `sage` |
+## Put it on your screen
 
-After saving, go to **Deployments**, press the **⋯** next to the newest one and choose
-**Redeploy**. Every time you add or change a variable, redeploy once.
+- **iPad or iPhone:** open your dashboard in **Safari**, tap the **Share** button (square with an arrow),
+  scroll down and tap **Add to Home Screen**, then **Add**. It now opens full screen, like an app.
+- **Echo Show 15:** say "Alexa, open Silk", go to your dashboard's address, then tap the bookmark
+  icon to save it. To keep the screen on, open Settings > Display and turn off the screen timeout.
+- **Computer:** bookmark it.
 
-Then open your site with your key on the end, once on each screen:
+## Using it
 
-```
-https://my-dashboard.vercel.app/?key=sunflower-kettle-4821-river
-```
+- **Colors:** tap **Colors** at the bottom of the screen any time. Pick one; it changes right away.
+- **Bills & budget:** tap **+ Bill** to add each monthly bill (name, amount, the day it's due).
+  Tap a bill when it's paid. Tap **Set budget** for the month, and **+ Spending** as you spend.
+  Bills reset to unpaid each month. Nothing connects to your bank.
+- **Weather:** if it shows the wrong city, tap the location button on the weather card, or change it in Setup.
+- **Change your name, city, calendar or photos:** tap **Colors**, then **Change name, city and more**.
 
-Anyone without the key sees a locked page.
+## Optional extras
 
-**Try the colors first:** add `&theme=sage` (or `blush`, `ocean`, `lavender`, `peach`, `red`, `blue`) to the
-address to preview a theme on that screen. `&theme=default` goes back to `DASH_THEME`.
+You can add these in Setup (tap **+ Add your calendar or photos**):
 
-## 4. Put it on your screen
+- **Your calendar.** On iPhone: Calendar app > **Calendars** > ⓘ next to a calendar > turn on
+  **Public Calendar** > **Share Link** > **Copy**, then paste it in Setup.
+  On Google Calendar (computer): Settings > your calendar > **Secret address in iCal format**.
+  Keep this link private: anyone who has it can read that calendar.
+- **Photo of the day.** Photos app > make a **Shared Album** > tap the People icon > turn on
+  **Public Website** > **Share Link** > **Copy**, then paste it in Setup.
 
-- **iPad or iPhone:** open the address with your key in Safari, tap **Share** > **Add to Home Screen**.
-  It opens full screen like an app.
-- **Echo Show 15:** open the Silk browser, go to the address with your key, and bookmark it.
-  In the Echo's Settings > Display, turn off the screen timeout if you want it always on.
-- **Computer:** just bookmark the address.
+These need a little more setup by someone comfortable with tech. Skip them if you like; the
+dashboard works without them:
 
-## 5. Optional add-ons
+- Sleep, steps and workouts from Apple Health, with bills shared across all your screens
+  (needs a free Supabase database, see "For whoever set this up" in README.md)
+- Blink camera snapshots
 
-Add any of these whenever you like. Each card says "Not connected yet" until you do.
+## If something looks off
 
-### Your calendar
-- **iPhone (iCloud):** in the Calendar app, tap **Calendars**, tap ⓘ next to a calendar, turn on
-  **Public Calendar**, and copy the link. Put it in `CALENDAR_ICS_URL`.
-- **Google Calendar:** on a computer, Settings > your calendar > **Secret address in iCal format**.
-  Copy it into `CALENDAR_ICS_URL`.
-- A second calendar (school, family) goes in `EXTRA_ICS_URL`, with a tag in `EXTRA_ICS_LABEL`.
-
-Treat these links like passwords: anyone with them can read the calendar.
-
-### Photo of the day
-1. In the Photos app, make a **Shared Album** with the photos you want.
-2. Open the album > People icon > turn on **Public Website** and copy the link.
-3. Put it in `ICLOUD_ALBUM_URL`. Optional: `DASH_PHOTO_TITLE`, `DASH_PHOTO_CAPTION`, and a
-   "days since" badge with `DASH_COUNT_SINCE` (a date like `2022-06-18`) and `DASH_COUNT_LABEL`.
-
-### Second clock
-`DASH_SECOND_TZ` (like `America/Los_Angeles`), `DASH_SECOND_CITY` and `DASH_SECOND_LABEL`.
-
-### Health, sleep and workouts (iPhone only)
-This one takes about 15 more minutes and needs a free Supabase account.
-
-1. Go to [supabase.com](https://supabase.com), sign up, and create a **New project** (any name,
-   pick a strong database password and keep it somewhere safe).
-2. In the project, open **SQL Editor** > **New query**. Open `supabase/setup.sql` in this
-   repository, copy all of it, paste it in and press **Run**. It should say "Success".
-3. In Supabase, open **Project Settings** > **API Keys** (or **Data API**):
-   - Copy the **Project URL** into Vercel as `SUPABASE_URL`.
-   - Copy the **secret** (or `service_role`) key into Vercel as `SUPABASE_SERVICE_ROLE_KEY`.
-     Never share this key or paste it anywhere else.
-4. Make up another long random string and save it in Vercel as `HEALTH_WEBHOOK_SECRET`. Redeploy.
-5. On your iPhone, get **Health Auto Export** from the App Store (the automations need its Premium plan).
-   Add an automation:
-   - Type: **REST API**
-   - URL: `https://my-dashboard.vercel.app/api/health`
-   - Header: name `Authorization`, value `Bearer ` followed by your `HEALTH_WEBHOOK_SECRET`
-   - Format: **JSON**, Data: **Health Metrics** (all), sync daily
-   - Add a second automation the same way with Data Type **Workouts**.
-6. Optional: your whole history. In the Health app, tap your picture > **Export All Health Data**,
-   save the zip, then on the dashboard's Health card tap **Import Health history** and pick the file.
-7. Optional weight goal: `DASH_GOAL_WEIGHT_LB` and `DASH_GOAL_DATE`.
-
-Already set up Supabase before the Bills and budget card existed? Run `supabase/setup.sql` once more.
-It only adds what's missing.
-
-Your training plan lives in `lib/workouts.ts`. It starts as a sample week; ask someone
-comfortable with code to change it, or edit it right on GitHub (pencil icon).
-
-### Bills and budget
-Needs the Supabase steps above (the same `setup.sql` creates its tables). Then, on the dashboard's
-**Bills & budget** card:
-- **+ Bill:** add each monthly bill with its amount and the day of the month it's due (1 to 31).
-  Tap a bill to mark it paid for this month. Bills reset to unpaid each new month.
-- **Set budget:** type what you want to spend this month. The card shows what's left and about how
-  much a day that leaves.
-- **+ Spending:** add what you spend as you go, with an optional note.
-
-Nothing connects to a bank. You type it all in, and it's stored only in your own Supabase project.
-
-### Blink cameras
-Needs the Supabase steps above. Open `https://my-dashboard.vercel.app/blink` on an unlocked screen
-and sign in with your Blink email, password and the code Blink sends. Your password is used once
-and never stored. Snapshots and motion clips then show on the **Home** page (tap the clock).
-
-### Reading list and Top tea
-The news feeds are listed in `lib/config.ts` (`feeds` and `topFeeds`). Any RSS feed works.
-
-## If something looks wrong
-
-- **A card says "Not connected yet":** that add-on isn't set up, or you haven't redeployed since adding it.
-- **The page says it's locked:** open the address with `?key=` and your key once on that screen.
-- **Weather shows the wrong city:** tap the location button on the weather card to use this
-  screen's location, or fix `DASH_LAT` / `DASH_LON`.
-- **Changed a variable and nothing happened:** redeploy (step 3).
+- **The Setup screen keeps coming back:** this screen may be in private browsing. Use a normal tab.
+- **My bills disappeared:** they're saved per screen and per browser. Check you're on the same screen
+  and browser you added them in. Clearing the browser's data also clears them.
+- **The clock is wrong:** check the screen's own time zone setting; the dashboard follows it.

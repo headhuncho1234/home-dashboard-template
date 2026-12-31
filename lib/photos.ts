@@ -5,7 +5,7 @@ import type { Result } from "./result";
 // ICLOUD_ALBUM_URL is the album's share link (https://www.icloud.com/sharedalbum/#B0...).
 // This uses the same JSON calls as Apple's public album page. Apple doesn't document them,
 // so the card falls back to its empty state if they change.
-const link = process.env.ICLOUD_ALBUM_URL;
+const envLink = process.env.ICLOUD_ALBUM_URL;
 
 const BASE62 = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz";
 function partition(token: string) {
@@ -26,9 +26,12 @@ async function call(host: string, token: string, path: string, body: object) {
 
 export type Photo = { url: string; caption?: string; date?: string; count: number };
 
-export async function getPhotoOfTheDay(dayKey: string): Promise<Result<Photo>> {
-  if (!personalAllowed) return { ok: false, reason: lockedReason };
-  const token = link?.split("#")[1]?.split(";")[0];
+// albumUrl comes from this screen's Setup (its own cookie), so it shows without the access key.
+// The Vercel setting ICLOUD_ALBUM_URL is only used once the dashboard is locked with DASH_ACCESS_KEY.
+export async function getPhotoOfTheDay(dayKey: string, albumUrl?: string): Promise<Result<Photo>> {
+  const link = albumUrl || (personalAllowed ? envLink : undefined);
+  if (!link) return { ok: false, reason: personalAllowed || !envLink ? "Not connected yet" : lockedReason };
+  const token = link.split("#")[1]?.split(";")[0];
   if (!token) return { ok: false, reason: "Not connected yet" };
   try {
     let host = `p${partition(token)}-sharedstreams.icloud.com`;

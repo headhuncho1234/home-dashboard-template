@@ -1,5 +1,6 @@
 import Icon from "@/components/Icon";
 import TeaPop from "@/components/TeaPop";
+import ThemePicker from "@/components/ThemePicker";
 import SwipeNav from "@/components/SwipeNav";
 import type { TeaItem } from "@/lib/feeds";
 
@@ -22,6 +23,7 @@ export default function Dock({ active, tea }: { active: string; tea?: TeaItem[] 
         </a>
       ))}
       {tea?.length ? <TeaPop items={tea} /> : null}
+      <ThemePicker />
       <SwipeNav order={items.map((i) => i.href)} active={active} />
     </nav>
   );

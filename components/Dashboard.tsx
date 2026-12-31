@@ -18,8 +18,10 @@ import { getPlace, type Place } from "@/lib/location";
 import LocateButton from "@/components/LocateButton";
 import { sessionFor } from "@/lib/workouts";
 import * as sample from "@/lib/sample";
+import { getReading, type FeedResult } from "@/lib/feeds";
 import { getVerse, getQuote, type DailyVerse } from "@/lib/verse";
-import { getBudget, type Budget } from "@/lib/budget";
+import { budgetOnServer, getBudget, type Budget } from "@/lib/budget";
+import { getPrefs } from "@/lib/prefs";
 import BudgetCard from "@/components/BudgetCard";
 
 
@@ -30,14 +32,16 @@ const wd = (key: string) => fmtDay(key, { weekday: "short" });
 // The whole dashboard. demo swaps in made-up sample data for the personal cards (no real
 // guests, calendar or health), so the layout can be shown or checked without the access key.
 export default async function Dashboard({ demo = false }: { demo?: boolean }) {
-  const today = todayKey();
-  const place = await getPlace();
+  const [place, prefs] = await Promise.all([getPlace(), getPrefs()]);
+  const tz = prefs.tz;
+  const today = todayKey(new Date(), tz);
   const [weather, health, cal, photo] = demo
     ? await Promise.all([getWeather(place), Promise.resolve(sample.health(today)), Promise.resolve(sample.calendar(today)), Promise.resolve({ ok: false as const, reason: "Sample view" })])
-    : await Promise.all([getWeather(place), getHealth(), getCalendar(7), getPhotoOfTheDay(today)]);
-  const [verse, tea, digest, budget] = await Promise.all([config.showVerse ? getVerse(today) : Promise.resolve(getQuote(today)), getTea().catch(() => []), demo ? Promise.resolve({ ok: false as const, reason: "Sample view" }) : getDigest(), demo ? Promise.resolve(sample.budget(today)) : getBudget()]);
+    : await Promise.all([getWeather(place), getHealth(), getCalendar(7, { own: prefs.calUrl, tz }), getPhotoOfTheDay(today, prefs.albumUrl)]);
+  const [verse, tea, digest, budget, reading] = await Promise.all([config.showVerse ? getVerse(today) : Promise.resolve(getQuote(today)), getTea().catch(() => []), demo ? Promise.resolve({ ok: false as const, reason: "Sample view" }) : getDigest(), demo ? Promise.resolve(sample.budget(today)) : getBudget(tz), getReading()]);
+  const budgetMode = demo ? "demo" as const : budgetOnServer ? "server" as const : "local" as const;
   const photoSrc = photo.ok ? photo.data.url : "/sun/sunset.jpg";
-  const caption = config.photoCaption || (photo.ok ? photo.data.caption : "") || (photo.ok ? "" : "Add an iCloud shared album to show your photos");
+  const caption = config.photoCaption || (photo.ok ? photo.data.caption : "") || (photo.ok ? "" : "Add a photo album in Setup to see your photos here");
 
   return (
     <>
@@ -48,7 +52,7 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
       <section className="top">
         <div className="card hello">
           <Cover href="/home" label="Open Home and inbox" />
-          <Clock tz={config.timezone} name={config.name} also={config.secondClock} />
+          <Clock tz={tz} name={prefs.name} also={config.secondClock} />
         </div>
         <figure className="card photo mine">
           <img src={photoSrc} alt={caption || config.photoTitle} />
@@ -74,18 +78,18 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
         <div className="card c-cal">
           <Cover href="calshow://" label="Open Calendar" />
           <header><h2><span className="ic"><Icon name="calendar" size={18} /></span>Coming up</h2><small /></header>
-          {cal.ok ? <Agenda events={cal.data} today={today} /> : <Empty what="Your calendar" how={cal.reason} />}
+          {cal.ok ? <Agenda events={cal.data} today={today} /> : <Empty what="Your calendar" how={cal.reason === "Not connected yet" ? <>Add your calendar link in <a href="/setup">Setup</a>.</> : cal.reason} />}
         </div>
 
         <div className="card span2 c-bud">
-          <header><h2><span className="ic"><Icon name="wallet" size={18} /></span>Bills &amp; budget</h2>{budget.ok && budget.data.bills.some((x) => x.status === "overdue") ? <span className="pill hot">Bill overdue</span> : <small>{budget.ok ? budget.data.monthLabel : ""}</small>}</header>
-          {budget.ok ? <BudgetCard b={budget.data} demo={demo} /> : <Empty what="Bills and budget" how={budget.reason} />}
+          <header><h2><span className="ic"><Icon name="wallet" size={18} /></span>Bills &amp; budget</h2>{budget.ok && budget.data.bills.some((x) => x.status === "overdue") ? <span className="pill hot">Bill overdue</span> : <small>{budget.ok ? budget.data.monthLabel : budgetMode === "local" ? "Saved on this screen" : ""}</small>}</header>
+          {budget.ok || budgetMode === "local" ? <BudgetCard b={budget.ok ? budget.data : undefined} mode={budgetMode} /> : <Empty what="Bills and budget" how={budget.reason} />}
         </div>
 
         <div className="card c-health">
           <Cover href="x-apple-health://" label="Open Health" />
           <header><h2><span className="ic"><Icon name="heart" size={18} /></span>Health</h2><small>{health.ok ? "Apple Health" : ""}</small></header>
-          {health.ok ? <HealthCard h={health.data} today={today} /> : <Empty what="Sleep, workouts, weight" how={health.reason} />}
+          {health.ok ? <HealthCard h={health.data} today={today} /> : <Empty what="Sleep, workouts, weight" how="Optional extra for iPhone. See the setup guide." />}
         </div>
 
         <div className="card">
@@ -94,11 +98,19 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
           {weather.ok ? <Week w={weather.data} /> : <Empty what="Weather and hair" how={weather.reason} />}
         </div>
 
-        <div className="card digest">
-          <Cover href="/home" label="Open Inbox and cameras" />
-          <header><h2><span className="ic"><Icon name="mail" size={18} /></span>Morning digest</h2><small>{digest.ok ? clockOf(digest.data.created_at) : "Optional"}</small></header>
-          {digest.ok ? <DigestCard d={digest.data} /> : <Empty what="No digest yet" how="Optional: a morning run can drop important email and to-dos here. See the setup guide." />}
-        </div>
+        {digest.ok ? (
+          <div className="card digest">
+            <Cover href="/home" label="Open Inbox and cameras" />
+            <header><h2><span className="ic"><Icon name="mail" size={18} /></span>Morning digest</h2><small>{clockOf(digest.data.created_at, tz)}</small></header>
+            <DigestCard d={digest.data} />
+          </div>
+        ) : (
+          <div className="card">
+            <Cover href="/reading" label="Open the reading list" />
+            <header><h2><span className="ic"><Icon name="book" size={18} /></span>Reading</h2><small>Top stories</small></header>
+            <Reading feeds={reading} />
+          </div>
+        )}
 
         <div className={`card verse${photo.ok ? " withphoto" : ""}`}>
           {photo.ok ? <div className="vbg" style={{ backgroundImage: `url(${photo.data.url})` }} /> : null}
@@ -120,7 +132,19 @@ export default async function Dashboard({ demo = false }: { demo?: boolean }) {
   );
 }
 
-const clockOf = (iso: string) => new Date(iso).toLocaleTimeString("en-US", { timeZone: config.timezone, hour: "numeric", minute: "2-digit" });
+const clockOf = (iso: string, tz: string) => new Date(iso).toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
+
+function Reading({ feeds }: { feeds: FeedResult[] }) {
+  const items = feeds.flatMap((f) => (f.result.ok ? [{ label: f.feed.label, a: f.result.data[0] }] : [])).slice(0, 3);
+  if (!items.length) return <Empty what="Reading list" how="Couldn't load right now" />;
+  return (
+    <ul className="reading">
+      {items.map(({ label, a }) => (
+        <li key={label}><a href={a.link} target="_blank" rel="noopener noreferrer"><span className="s">{label.toUpperCase()}{a.source ? ` · ${a.source}` : ""}</span><span className="t">{a.title}</span></a></li>
+      ))}
+    </ul>
+  );
+}
 
 function DigestCard({ d }: { d: Digest }) {
   const replies = d.email.filter((e) => e.needs_reply).length;
@@ -140,7 +164,7 @@ function DigestCard({ d }: { d: Digest }) {
   );
 }
 
-function Empty({ what, how }: { what: string; how: string }) {
+function Empty({ what, how }: { what: string; how: React.ReactNode }) {
   return <div className="empty"><b>{what}</b><span>{how}</span></div>;
 }
 
@@ -198,25 +222,27 @@ function Kpis({ weather, health, cal, budget, today }: { weather: Result<Weather
     ? { icon: "wallet", label: "Next bill", value: <>{nextBill.inDays < 0 ? "Late" : nextBill.inDays === 0 ? "Today" : <>{nextBill.inDays}<small>{nextBill.inDays === 1 ? "day" : "days"}</small></>}</>, sub: `${nextBill.name} · ${nextBill.amount.toLocaleString("en-US", { style: "currency", currency: "USD" })}`, tone: nextBill.inDays < 0 ? "down" : undefined }
     : budget.ok
       ? { icon: "wallet", label: "Next bill", value: "—", sub: budget.data.bills.length ? "All paid this month" : "No bills added" }
-      : { icon: "wallet", label: "Next bill", value: "—", sub: "Not connected yet" });
+      : weather.ok
+        ? { icon: "drop", label: "Rain chance", value: <>{r(weather.data.today.rainChance)}<small>%</small></>, sub: weather.data.today.rainChance >= 50 ? "Bring an umbrella" : "Looks dry" }
+        : { icon: "drop", label: "Rain chance", value: "—", sub: "Weather isn't loading" });
   const mins = health.ok ? health.data.workoutsToday.reduce((a, w) => a + w.minutes, 0) : 0;
   tiles.push(health.ok
     ? { icon: "heart", label: "Moved today", value: <>{r(mins)}<small>min</small></>, sub: mins ? `${health.data.workoutsToday.length} workout${health.data.workoutsToday.length === 1 ? "" : "s"} logged` : "No workout logged yet", tone: mins ? "up" : undefined }
-    : { icon: "heart", label: "Moved today", value: "—", sub: "Not connected yet" });
+    : { icon: "heart", label: "Moved today", value: "—", sub: "Optional extra" });
   tiles.push(health.ok && health.data.sleep
     ? { icon: "moon", label: "Sleep last night", value: <>{health.data.sleep.hours.toFixed(1)}<small>hr</small></>, sub: avgSub(health.data) }
-    : { icon: "moon", label: "Sleep last night", value: "—", sub: "Not connected yet" });
+    : { icon: "moon", label: "Sleep last night", value: "—", sub: "Optional extra" });
   const toGoal = health.ok && health.data.weight && health.data.goalLb !== null ? health.data.weight.lb - health.data.goalLb : undefined;
   const upcoming = cal.ok ? cal.data.find((e) => e.day > today || (e.day === today && !e.allDay && e.ts > Date.now())) : undefined;
   tiles.push(toGoal !== undefined
     ? { icon: "scale", label: "To goal weight", value: <>{Math.abs(toGoal).toFixed(1)}<small>lb</small></>, sub: paceSub(health.ok ? health.data : undefined, today) ?? deltaSub(health.ok ? health.data : undefined), tone: deltaTone(health.ok ? health.data : undefined) }
     : upcoming
       ? { icon: "calendar", label: "Next up", value: <>{upcoming.day === today ? upcoming.start : fmtDay(upcoming.day, { weekday: "short" })}</>, sub: upcoming.title }
-      : { icon: "calendar", label: "Next up", value: "—", sub: cal.ok ? "Nothing coming up" : "Not connected yet" });
+      : { icon: "calendar", label: "Next up", value: "—", sub: cal.ok ? "Nothing coming up" : "Add your calendar in Setup" });
   const todays = cal.ok ? cal.data.filter((e) => e.day === today) : [];
   tiles.push(cal.ok
     ? { icon: "calendar", label: "Events today", value: <>{todays.length}<small>{todays.length === 1 ? "event" : "events"}</small></>, sub: todays.find((e) => !e.allDay)?.title ?? "Nothing timed today" }
-    : { icon: "calendar", label: "Events today", value: "—", sub: "Not connected yet" });
+    : { icon: "calendar", label: "Events today", value: "—", sub: "Add your calendar in Setup" });
 
   return (
     <>

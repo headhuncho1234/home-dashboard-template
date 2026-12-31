@@ -1,7 +1,7 @@
 import { config } from "./config";
 
 /** YYYY-MM-DD for "now" in the dashboard's time zone. */
-export const todayKey = (d = new Date()) => d.toLocaleDateString("en-CA", { timeZone: config.timezone });
+export const todayKey = (d = new Date(), tz: string = config.timezone) => d.toLocaleDateString("en-CA", { timeZone: tz });
 
 export const addDays = (key: string, n: number) => {
   const d = new Date(`${key}T12:00:00Z`);

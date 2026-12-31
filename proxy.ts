@@ -18,7 +18,15 @@ export function proxy(req: NextRequest) {
     else if (pickTheme(t) === t) res.cookies.set("dash_theme", t, { sameSite: "lax", maxAge: 60 * 60 * 24 * 365, path: "/" });
     return res;
   }
-  return gate(req);
+  const res = gate(req);
+  // First visit on a screen: open the Setup screen once (skipped if DASH_NAME is set in Vercel).
+  if (req.nextUrl.pathname === "/" && !req.cookies.get("dash_setup") && !process.env.DASH_NAME && res.headers.get("x-middleware-rewrite") === null && res.status === 200) {
+    const url = req.nextUrl.clone();
+    url.pathname = "/setup";
+    url.search = "";
+    return NextResponse.redirect(url);
+  }
+  return res;
 }
 
 function gate(req: NextRequest) {

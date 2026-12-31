@@ -6,6 +6,7 @@ import "@fontsource/great-vibes/400.css";
 import "./globals.css";
 import { cookies } from "next/headers";
 import { config, pickTheme, themeColor } from "@/lib/config";
+import TzSync from "@/components/TzSync";
 
 // The theme is DASH_THEME, unless this screen picked another with ?theme= (saved in a cookie).
 async function theme() {
@@ -72,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="sparkles" aria-hidden="true">
           {glints.map((g, i) => <i key={i} style={{ left: `${g[0]}%`, top: `${g[1]}%`, ["--s" as string]: `${g[2]}px`, ["--d" as string]: `${g[3]}s`, ["--w" as string]: `-${g[4]}s` }} />)}
         </div>
+        <TzSync />
         {children}
       </body>
     </html>

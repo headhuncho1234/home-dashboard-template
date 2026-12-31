@@ -28,7 +28,7 @@ export async function getWeather(place?: Place): Promise<Result<Weather>> {
       "weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,precipitation_probability_max",
     temperature_unit: "fahrenheit",
     wind_speed_unit: "mph",
-    timezone: config.timezone,
+    timezone: "auto", // the place's own time zone, so sunrise and hours read local
     forecast_days: "7",
   });
   try {

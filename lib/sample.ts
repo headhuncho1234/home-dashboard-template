@@ -3,7 +3,7 @@ import type { CalEvent } from "./calendar";
 import { addDays } from "./dates";
 import type { Health } from "./health";
 import type { Result } from "./result";
-import { shapeBudget, type Budget } from "./budget";
+import { shapeBudget, type Budget } from "./budgetcalc";
 
 const ok = <T,>(data: T): Result<T> => ({ ok: true, data });
 

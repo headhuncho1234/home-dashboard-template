@@ -1,29 +1,85 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
-import type { Budget } from "@/lib/budget";
+import { useEffect, useState } from "react";
+import { monthOf, shapeBudget, type Budget, type RawBill, type Spend } from "@/lib/budgetcalc";
 
 // Bills and budget: tap a bill to mark it paid, add bills and spending, set the month's budget.
-// Everything saves to your own Supabase through /api/budget. In the sample view nothing saves.
+// mode "server": saves to your own Supabase through /api/budget, shared by every screen.
+// mode "local": no database needed; saves in this browser only. "demo": sample data, nothing saves.
+type Store = { bills: RawBill[]; paid: Record<string, string[]>; budgets: Record<string, number>; spend: Spend[] };
+const KEY = "dash_budget_v1";
+const empty: Store = { bills: [], paid: {}, budgets: {}, spend: [] };
+const localToday = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const newId = () => (typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : `${Date.now()}-${Math.random().toString(16).slice(2)}`);
+const num = (v: unknown) => { const n = Math.round(Number(String(v ?? "").replace(/[$,\s]/g, "")) * 100) / 100; return Number.isFinite(n) && n >= 0 ? n : null; };
+function load(): Store { try { return { ...empty, ...JSON.parse(localStorage.getItem(KEY) || "{}") }; } catch { return empty; } }
+function shape(st: Store): Budget {
+  const today = localToday(), m = monthOf(today);
+  return shapeBudget(today, { budget: st.budgets[m] ?? null, bills: st.bills, paidIds: new Set(st.paid[m] ?? []), spend: [...st.spend].sort((a, b) => b.day.localeCompare(a.day)) });
+}
+// Applies one action to this screen's saved data. Returns an error message, or null when saved.
+function applyLocal(st: Store, body: any): [Store, string | null] {
+  const m = monthOf(localToday());
+  switch (body.action) {
+    case "addBill": {
+      const amt = num(body.amount), day = Math.round(Number(body.dueDay)), name = String(body.name ?? "").trim().slice(0, 80);
+      if (!name || amt === null || !(day >= 1 && day <= 31)) return [st, "Add a name, an amount and a due day from 1 to 31"];
+      return [{ ...st, bills: [...st.bills, { id: newId(), name, amount: amt, due_day: day }] }, null];
+    }
+    case "deleteBill": return [{ ...st, bills: st.bills.filter((b) => b.id !== body.id) }, null];
+    case "paid": {
+      const cur = new Set(st.paid[m] ?? []);
+      if (body.paid) cur.add(body.id); else cur.delete(body.id);
+      return [{ ...st, paid: { ...st.paid, [m]: [...cur] } }, null];
+    }
+    case "setBudget": {
+      const amt = num(body.amount);
+      return amt === null ? [st, "Type the month's budget as a number"] : [{ ...st, budgets: { ...st.budgets, [m]: amt } }, null];
+    }
+    case "addSpend": {
+      const amt = num(body.amount);
+      if (!amt) return [st, "Type what you spent as a number"];
+      // Keep about a year of spending so this screen's storage stays small.
+      const keepFrom = `${Number(m.slice(0, 4)) - 1}${m.slice(4)}`;
+      return [{ ...st, spend: [{ id: newId(), day: localToday(), amount: amt, note: String(body.note ?? "").trim().slice(0, 80) || undefined }, ...st.spend.filter((x) => x.day.slice(0, 7) >= keepFrom)] }, null];
+    }
+    case "deleteSpend": return [{ ...st, spend: st.spend.filter((x) => x.id !== body.id) }, null];
+  }
+  return [st, "Unknown action"];
+}
 const usd = (n: number) => n.toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: n % 1 ? 2 : 0 });
 const when = (inDays: number, dueDate: string) =>
   inDays === 0 ? "Due today" : inDays === 1 ? "Due tomorrow" : inDays < 0 ? `${-inDays} day${inDays === -1 ? "" : "s"} late` : `Due ${new Date(`${dueDate}T12:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`;
 
-export default function BudgetCard({ b, demo = false }: { b: Budget; demo?: boolean }) {
+export default function BudgetCard({ b: serverB, mode }: { b?: Budget; mode: "server" | "local" | "demo" }) {
   const router = useRouter();
+  const [store, setStore] = useState<Store | null>(null);
+  useEffect(() => { if (mode === "local") setStore(load()); }, [mode]);
+  const b = mode === "local" ? (store ? shape(store) : null) : serverB ?? null;
+  if (!b) return <div className="bud" />;
+  return <BudgetInner b={b} mode={mode} onLocal={(body) => {
+    const [next, err] = applyLocal(store ?? load(), body);
+    if (!err) { setStore(next); try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { return "This screen couldn't save. Is private browsing on?"; } }
+    return err;
+  }} refresh={() => router.refresh()} />;
+}
+
+function BudgetInner({ b, mode, onLocal, refresh }: { b: Budget; mode: "server" | "local" | "demo"; onLocal: (body: object) => string | null; refresh: () => void }) {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const [form, setForm] = useState<null | "bill" | "spend" | "budget">(null);
-  const [paid, setPaid] = useState<Record<string, boolean>>(() => Object.fromEntries(b.bills.map((x) => [x.id, x.paid])));
+  const [paidSet, setPaid] = useState<Record<string, boolean>>({});
+  const paid: Record<string, boolean> = { ...Object.fromEntries(b.bills.map((x) => [x.id, x.paid])), ...paidSet };
 
   async function send(body: object) {
-    if (demo) { setErr("Sample view: nothing is saved"); return false; }
+    if (mode === "demo") { setErr("Sample view: nothing is saved"); return false; }
+    if (mode === "local") { const e = onLocal(body); setErr(e); return !e; }
     setBusy(true); setErr(null);
     const r = await fetch("/api/budget", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(body) })
       .then((x) => x.json()).catch(() => ({ ok: false, reason: "No connection" }));
     setBusy(false);
     if (!r.ok) { setErr(r.reason || "Couldn't save"); return false; }
-    router.refresh();
+    refresh();
     return true;
   }
   async function togglePaid(id: string) {

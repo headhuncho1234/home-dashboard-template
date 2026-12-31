@@ -12,14 +12,15 @@ const https = (u?: string) => u?.trim().replace(/^webcals?:\/\//i, "https://") |
 const feed = https(process.env.CALENDAR_ICS_URL);
 const extraFeed = https(process.env.EXTRA_ICS_URL);
 
-const dayOf = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: config.timezone });
-const timeOf = (d: Date) => d.toLocaleTimeString("en-US", { timeZone: config.timezone, hour: "numeric", minute: "2-digit" });
 
-export async function getCalendar(days = 7): Promise<Result<CalEvent[]>> {
-  if (!personalAllowed) return { ok: false, reason: lockedReason };
-  const feeds = [feed && { url: feed }, extraFeed && { url: extraFeed, tag: "extra" as const }].filter(Boolean) as { url: string; tag?: "extra" }[];
+// own: a calendar link from this screen's Setup (its own cookie), shown without the access key.
+// The Vercel settings CALENDAR_ICS_URL and EXTRA_ICS_URL are used once DASH_ACCESS_KEY locks the dashboard.
+export async function getCalendar(days = 7, opts: { own?: string; tz?: string } = {}): Promise<Result<CalEvent[]>> {
+  const tz = opts.tz || config.timezone;
+  const feeds = [opts.own ? { url: opts.own } : personalAllowed && feed ? { url: feed } : null, personalAllowed && extraFeed ? { url: extraFeed, tag: "extra" as const } : null].filter(Boolean) as { url: string; tag?: "extra" }[];
+  if (!feeds.length && !personalAllowed && (feed || extraFeed)) return { ok: false, reason: lockedReason };
   if (!feeds.length) return { ok: false, reason: "Not connected yet" };
-  const results = await Promise.all(feeds.map((f) => readFeed(f.url, days, f.tag)));
+  const results = await Promise.all(feeds.map((f) => readFeed(f.url, days, tz, f.tag)));
   const good = results.filter((r): r is { ok: true; data: CalEvent[] } => r.ok);
   if (!good.length) return results[0];
   const out = good.flatMap((r) => r.data);
@@ -27,15 +28,17 @@ export async function getCalendar(days = 7): Promise<Result<CalEvent[]>> {
   return { ok: true, data: out };
 }
 
-async function readFeed(url: string, days: number, tag?: "extra"): Promise<Result<CalEvent[]>> {
+async function readFeed(url: string, days: number, tz: string, tag?: "extra"): Promise<Result<CalEvent[]>> {
+  const dayOf = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: tz });
+  const timeOf = (d: Date) => d.toLocaleTimeString("en-US", { timeZone: tz, hour: "numeric", minute: "2-digit" });
   try {
     const res = await fetchWithTimeout(url, { redirect: "follow", headers: { accept: "text/calendar, */*" }, next: { revalidate: 300 } });
     if (!res.ok) return { ok: false, reason: `Calendar answered ${res.status}` };
     const data = ical.sync.parseICS(await res.text());
-    const from = new Date(`${todayKey()}T00:00:00`);
+    const from = new Date(`${todayKey(new Date(), tz)}T00:00:00`);
     from.setHours(from.getHours() - 14);
     const to = new Date(from.getTime() + (days + 1) * 864e5);
-    const today = todayKey();
+    const today = todayKey(new Date(), tz);
     const last = addDays(today, days - 1);
     const out: CalEvent[] = [];
 

@@ -8,6 +8,7 @@ import SnapButton from "@/components/SnapButton";
 import { getBlink, type BlinkCamera, type BlinkClip, type BlinkState } from "@/lib/blink/client";
 import { personalAllowed, lockedReason } from "@/lib/access";
 import { config } from "@/lib/config";
+import { getPrefs } from "@/lib/prefs";
 import { getDigest, type Digest } from "@/lib/digest";
 import type { Result } from "@/lib/result";
 import { supabaseConfigured } from "@/lib/supabase";
@@ -22,6 +23,7 @@ export default async function HomeView({ demo = false }: { demo?: boolean }) {
     personalAllowed && supabaseConfigured ? getBlink().catch((e) => ({ state: "error", reason: (e as Error).message }) as BlinkState) : Promise.resolve({ state: "off" } as BlinkState),
     getDigest(),
   ]);
+  const prefs = await getPrefs();
   const armedNets = blink.state === "ok" ? blink.networks : [];
 
   return (
@@ -29,7 +31,7 @@ export default async function HomeView({ demo = false }: { demo?: boolean }) {
     <main className="stage home">
       <AutoRefresh minutes={3} />
       <header className="card homehead">
-        <Clock tz={config.timezone} name={config.name} compact />
+        <Clock tz={prefs.tz} name={prefs.name} compact />
         <h1>Home <em>&amp;</em> inbox</h1>
         <div className="nets">
           {armedNets.map((n) => <span key={n.id} className={`pill ${n.armed ? "on" : ""}`}>{n.name}: {n.armed ? "armed" : "disarmed"}</span>)}
