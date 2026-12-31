@@ -28,9 +28,8 @@ follow the steps on screen. Nothing needs code.
   show instead.
 
 ### What costs money
-- The dashboard, Vercel (website) and Supabase (database): **free**.
-- **Health Auto Export** (only for Apple Health): free to download; sending data automatically
-  needs its Premium upgrade, $1.99 a month, $6.99 a year or $24.99 once (US App Store).
+Nothing. The dashboard, Vercel (website), Supabase (database) and the free version of
+Health Auto Export are all free.
 
 ## Your own copy (only for Apple Health or Blink)
 

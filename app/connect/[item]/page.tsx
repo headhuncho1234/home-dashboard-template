@@ -89,7 +89,7 @@ export default async function ConnectPage({ params }: { params: Promise<{ item: 
             </>
           ) : item === "health" ? (
             <>
-              <p>The <b>Health Auto Export</b> app sends your Apple Health data here every day. The app is free to download; sending automatically needs its <b>Premium</b> upgrade ($1.99 a month, $6.99 a year or $24.99 once, on the US App Store).</p>
+              <p>The <b>Health Auto Export</b> app sends your Apple Health data here every day. The free version of the app works for this.</p>
               <ol>
                 <li>On your iPhone, get <b>Health Auto Export – JSON+CSV</b> from the App Store and allow it to read Health.</li>
                 <li>Tap <b>Automations</b> › <b>+</b> › <b>REST API</b>.</li>
